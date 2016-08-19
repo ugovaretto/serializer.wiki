@@ -4,7 +4,7 @@ Simple serialization to byte array is supported, no generic type system: type in
 
 Facilities exist to automatically determine if a type is part of the POD category, in which case fast copying is performed.
 
-`std::vector< T >` instances where T is POD are copied into the output buffer with a single copy, parallel copies and optional move semantics to be added soon.
+`std::vector< T >` instances where T is POD are copied into the output buffer with a single copy, parallel copies and optional move semantics to be added soon. De-serialization of large buffers with through local in-cache copies will be also available together with support for memory alignment options.
 
 Serialization of `std::tuple< ArgsT... >` where all `ArgsT...` are POD types is also optimized.
 
