@@ -45,5 +45,16 @@ struct GetSerializer< volatile MyTypeT > {
 ```
 When invoking `GetSerializer< T >::Type::...` `T` might resolve to a `const U` or `volatile U` type and it's therefore required to implement all the different specializations.
 
+Example usage:
 
+```cpp
+const vector< string > vsout = {"1", "2", "three"};
+using VSSerializer = GetSerializer< vector< string > >::Type;
+static_assert(std::is_same< VSSerializer,
+                            SerializeVector< string > >::value,
+              "Not SerializeVector type");
+const ByteArray vsoutBuf = VSSerializer::Pack(vsout);
+vector< string > vsin;
+VSSerializer::UnPack(begin(vsoutBuf), vsin);
+``` 
 
