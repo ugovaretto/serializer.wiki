@@ -21,10 +21,16 @@ using ConstByteIterator = ByteArray::const_iterator;
 .
 .
 struct MySerializer {
-    
+    //updated and return the passed byte array with the newly serialized
+    //data appended at the end  
     static ByteArray Pack(const MyType& d, ByteArray buf = ByteArray())
+    //start serializing data at position pointed at by the iterator 'i'
+    //then returned the new iterator position
     static ByteIterator Pack(const MyType& d, ByteIterator i);
-    static ConstByteIterator UnPack(ConstByteIterator i, T& d);
+    //- start de-serializing data at position pointed at by 'i'
+    //- create a new instance of type 'MyType' into 'd'
+    //- returned the updated iterator 
+    static ConstByteIterator UnPack(ConstByteIterator i, MyType& d);
 };
 ```
 To create a serializer for a new type simply implement the above interface and the corresponding `GetSerializer` class:
@@ -48,6 +54,8 @@ When invoking `GetSerializer< T >::Type::...` `T` might resolve to a `const U` o
 Example usage:
 
 ```cpp
+using namespace srz;
+using namespace std;
 const vector< string > vsout = {"1", "2", "three"};
 using VSSerializer = GetSerializer< vector< string > >::Type;
 static_assert(std::is_same< VSSerializer,
@@ -57,4 +65,13 @@ const ByteArray vsoutBuf = VSSerializer::Pack(vsout);
 vector< string > vsin;
 VSSerializer::UnPack(begin(vsoutBuf), vsin);
 ``` 
+
+or just use the `Pack`, 'UnPack` functions:
+
+```cpp
+const vector< string > vs = {"1", "2", "three"};
+ByteArray stringArray = srz::Pack(vs);
+vector< string > deserialized = srz::UnPack< vector< string > >(stringArray);
+```
+
 
