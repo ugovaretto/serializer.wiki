@@ -66,7 +66,7 @@ vector< string > vsin;
 VSSerializer::UnPack(begin(vsoutBuf), vsin);
 ``` 
 
-or just use the `Pack`, 'UnPack` functions:
+or just use the `Pack`, `UnPack` functions:
 
 ```cpp
 const vector< string > vs = {"1", "2", "three"};
