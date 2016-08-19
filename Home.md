@@ -1,7 +1,12 @@
 # C++11 mini Serializer framework
 
 Simple serialization to byte array is supported, no generic type system: type information is not serialized, no checks are performed.
-Facilities exist to automatically determine if a type is part of the POD category, in which case fast copying is performed. In particular `std::vector< T >` where T is POD are copied into the output buffer with a single copy, parallel copies and optional move semantics to be added soon.
+
+Facilities exist to automatically determine if a type is part of the POD category, in which case fast copying is performed.
+
+`std::vector< T >` instances where T is POD are copied into the output buffer with a single copy, parallel copies and optional move semantics to be added soon.
+
+Serialization of `std::tuple< ArgsT... >` where all `ArgsT...` are POD types is also optimized.
 
 Serialization happens through the `GetSerializer` class which makes available the correct specialization through its `Type` member.
 
@@ -15,10 +20,30 @@ using ConstByteIterator = ByteArray::const_iterator;
 .
 .
 .
-template< typename T >
 struct MySerializer {
-    static ByteArray Pack(const T& d, ByteArray buf = ByteArray())
-    static ByteIterator Pack(const T& d, ByteIterator i);
+    
+    static ByteArray Pack(const MyType& d, ByteArray buf = ByteArray())
+    static ByteIterator Pack(const MyType& d, ByteIterator i);
     static ConstByteIterator UnPack(ConstByteIterator i, T& d);
 };
 ```
+To create a serializer for a new type simply implement the above interface and the corresponding `GetSerializer` class:
+
+```cpp
+template< typename MyTypeT >
+struct GetSerializer< MyTypeT > {
+    using Type = MySerializer;
+};
+template< typename MyTypeT >
+struct GetSerializer< const MyTypeT > {
+    using Type = MySerializer;
+};
+template< typename MyTypeT >
+struct GetSerializer< volatile MyTypeT > {
+    using Type = MySerializer;
+};
+```
+When invoking `GetSerializer< T >::Type::...` `T` might resolve to a `const U` or `volatile U` type and it's therefore required to implement all the different specializations.
+
+
+
